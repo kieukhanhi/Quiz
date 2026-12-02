@@ -1,0 +1,930 @@
+/*
+	Cong ty TNHH Giai Phap Truc Tuyen - ESC
+*/
+/*========== Font Myriad Pro ==========*/
+@font-face {
+	font-family: 'Open Sans';
+	src: url("../fonts/OpenSans-Regular.eot?v=1.1.0");
+	src: url("../fonts/OpenSans-Regular.eot?#iefix&v=1.1.0") format("embedded-opentype"), url("../fonts/OpenSans-Regular.woff2?v=1.1.0") format("woff2"), url("../fonts/OpenSans-Regular.woff?v=1.1.0") format("woff"), url("../fonts/OpenSans-Regular.ttf?v=1.1.0") format("truetype"), url("../fonts/OpenSans-Regular.svg?v=1.1.0#Regular") format("svg");
+	font-weight: normal;
+	font-style: normal; 
+}
+
+/*========  Global CSS ========*/
+body {
+    font-family: 'Open Sans';
+    font-size: 15px;
+    line-height: 24px;
+    background: #e9e9e9;
+    color: #333;
+    margin: 0;
+}
+img {
+	max-width: 100%;
+	height: auto;
+	vertical-align: middle;
+	border: 0;
+}
+ul {
+    margin: 0px 0 8px;
+    padding: 0 0 0 17px;
+}
+button,
+input,
+select,
+textarea {
+	margin: 0;
+	padding: 5px 10px;
+	font-size: inherit;
+	line-height: inherit;
+	font-family: inherit;
+	vertical-align: middle;
+	box-shadow: none;
+    border: 1px solid #ccc;
+}
+label,
+select,
+button,
+input[type="button"],
+input[type="reset"],
+input[type="submit"],
+input[type="radio"],
+input[type="checkbox"] {
+	cursor: pointer;
+}
+input[readonly] {
+    background: #DEDCDC;
+    color: #797878;
+}
+p {
+	margin: 0 0 8px;
+}
+p:last-child {
+	margin: 0;
+}
+h1,h2,h3,h4,h5,h6 {
+	margin: 0 0 8px;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+a:hover {
+	text-decoration: underline;
+}
+table {
+	max-width: 100%;
+}
+.container {
+	margin: 0 auto;
+	width: 1024px;
+}
+.row-fluid {
+	width: 100%;
+	*zoom: 1;
+}
+.row-fluid:before,
+.row-fluid:after {
+	display: table;
+	content: "";
+	line-height: 0;
+}
+.row-fluid:after {
+	clear: both;
+}
+.clr {
+	clear: both;
+}
+.full-width {
+	width: 100% !important;
+}
+[class*="span"] {
+	display: block;
+	width: 100%;
+	min-height: 28px;
+	float: left;
+	margin-left: 2.9296875%;
+}
+[class*="span"]:first-child {
+	margin-left: 0;
+}
+.span12 {
+	width: 100%;
+	margin-left: 0;
+}
+.span11 {
+	width: 91.4225260416%;
+}
+.span10 {
+	width: 82.8450520833%;
+}
+.span9 {
+	width: 74.267578125%;
+}
+.span8 {
+	width: 65.6901041667%;
+}
+.span7 {
+	width: 57.1126302084%;
+}
+.span6 {
+	width: 48.53515625%;
+}
+.span5 {
+	width: 39.9576822917%;
+}
+.span4 {
+	width: 31.3802083333%;
+}
+.span3 {
+	width: 22.802734375%;
+}
+.span2 {
+	width: 14.2252604167%;
+}
+.span1 {
+	width: 5.64778645833%;
+}
+* {
+	box-sizing: border-box;
+}
+.body {
+    padding: 40px 0;
+}
+
+/*========  Header ========*/
+header.header {
+    background-color: rgba(32,166,231,0.8);
+    background-image: -moz-linear-gradient(top, #20a8e9, rgba(30,158,220,0.5));
+    background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#20a8e9), to(rgba(30,158,220,0.5)));
+    background-image: -webkit-linear-gradient(top, #20a8e9, rgba(30,158,220,0.5));
+    background-image: -o-linear-gradient(top, #20a8e9, rgba(30,158,220,0.5));
+    background-image: linear-gradient(to bottom, #20a8e9, rgba(30,158,220,0.5));
+    background-repeat: repeat-x;
+}
+.header-right {
+    float: right;
+	padding: 30px 0;
+}
+.header-right > div {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 20px;
+}
+.header-right > div:first-child {
+	margin-left: 0;
+}
+.header-right > div.feedback.pull-right {
+    float: right;
+}
+.start_quizzes {
+	color: #2C94C3;
+    font-size: 20px;
+    padding: 10px 35px;
+    background: #fff;
+    border-radius: 30px;
+    cursor: pointer;
+}
+.start_quizzes > a:hover {
+	text-decoration: none;
+}
+.feedback-button > span {
+    display: inline-block;
+    color: #2C94C3;
+    font-size: 20px;
+    padding: 10px 35px;
+    background: #fff;
+    border-radius: 30px;
+    cursor: pointer;
+}
+.feedback-popup-background {
+	position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+	z-index: 998;
+}
+.feedback-popup-content {
+    position: absolute;
+    width: 400px;
+    background: #fff;
+    box-shadow: 0px 0px 4px #E0DDDD inset;
+    padding: 40px;
+    border-radius: 20px;
+	display: none;
+	z-index: 999;
+	top:0;
+	right:0;
+}
+.user-login {
+	position: relative;
+	z-index: 9999;
+}
+.user-login-header {
+    color: #fff;
+	cursor: pointer;
+}
+.user-login-header > img {
+    border-radius: 100%;
+    height: 44px;
+    margin-left: 5px;
+}
+.user-login-body {
+    position: absolute;
+    top: 75px;
+    right: 0;
+    width: 180px;
+    padding-top: 10px;
+	text-align: left;
+}
+.user-login-body > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #2BA8E5;
+    border-radius: 5px;
+    overflow: hidden;
+    color: #fff;
+}
+.user-login-body::before {
+    content: "";
+    position: absolute;
+    top: 0px;
+    right: 15px;
+    border-bottom: 10px solid #2BA8E5;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+}
+.user-login-body > ul > li > a {
+    border-bottom: 1px solid #fff;
+    padding: 10px 15px;
+	display: block;
+}
+.user-login-body > ul > li:last-child > a {
+    border-bottom: 0;
+}
+.user-login-body > ul > li > a:hover {
+    background: #63CDFF;
+    text-decoration: none;
+}
+.logo {
+    float: left;
+    margin-right: 20px;
+    padding: 10px 0;
+}
+.logo .pull-left {
+    float: left;
+    padding: 10px 0;
+}
+.logo h1,.logo h2 {
+	margin-bottom: 0;
+}
+.login {
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    width: 400px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+.form-title {
+    text-align: center;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: normal;
+    margin-bottom: 20px;
+}
+.form-control {
+    margin-bottom: 25px;
+}
+.form-control:last-child {
+    margin-bottom: 0;
+}
+.form-control input {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 0px 0px 5px #ccc inset;
+	outline: none;
+}
+.form-control input[type="submit"] {
+    background: #33ADFF;
+    border-radius: 40px;
+    box-shadow: none;
+    border: 0;
+    color: #fff;
+    font-size: 20px;
+    line-height: 32px;
+}
+span.button.login-back {
+    line-height: 42px;
+    background: #ff0000;
+    cursor: pointer;
+}
+.form-control textarea {
+    width: 100%;
+    border-radius: 5px;
+    box-shadow: 0px 0px 5px #ccc inset;
+    outline: none;
+}
+.only-label {
+    text-align: center;
+    font-size: 18px;
+}
+.form-control a {
+    color: #ccc;
+}
+.form-control a:hover {
+    color: inherit;
+	text-decoration: none;
+}
+
+/*========  Rejected popup ========*/
+.rejected-popup-background {
+	position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+	z-index: 998;
+}
+.rejected-popup-content {
+    position: fixed;
+	max-width: 90%;
+    width: 400px;
+    background: #fff;
+    box-shadow: 0px 0px 4px #E0DDDD inset;
+	display: none;
+	z-index: 999;
+	top:0;
+	right:0;
+	border-radius: 20px;
+	overflow: hidden;
+}
+.rejected-popup .form-title {
+    text-align: center;
+    margin: 0;
+    background: #084c79;
+    color: #fff;
+    font-weight: normal;
+    font-size: 18px;
+    line-height: 40px;
+}
+.rejected-popup-body {
+	padding: 20px;
+}
+#rejected-cancel {
+	background: #ff0000;
+}
+.rejected-popup .control-left {
+    float: left;
+    width: 48%;
+}
+.rejected-popup .control-right {
+    float: right;
+    width: 48%;
+}
+
+/*========  Alert ========*/
+.alert {
+    position: fixed;
+    right: 10px;
+    top: 80px;
+    padding: 15px 15px 15px 55px;
+    color: #fff;
+    overflow: hidden;
+    border-radius: 5px;
+	visibility: hidden;
+	opacity: 0;
+	transition: 1s all;
+	cursor: pointer;
+	max-width: 80%;
+	border: 1px solid;
+	z-index: 9999;
+}
+.alert::before {
+    font-family: FontAwesome;
+    position: absolute;
+    left: 10px;
+    font-size: 35px;
+}
+.alert-icon {
+    position: absolute;
+    left: 15px;
+    top: 0;
+}
+.alert-icon i {
+    line-height: 54px;
+    font-size: 30px;
+}
+.alert-success {
+    color: #3c763d;
+    background-color: #dff0d8;
+    border-color: #d6e9c6;
+}
+.alert-success::before {
+    content: "\f058";
+}
+.alert-info {
+    color: #31708f;
+    background-color: #d9edf7;
+    border-color: #bce8f1;
+}
+.alert-info::before {
+    content: "\f05a";
+}
+.alert-warning {
+    color: #8a6d3b;
+    background-color: #fcf8e3;
+    border-color: #faebcc;
+}
+.alert-warning::before {
+    content: "\f071";
+}
+.alert-danger {
+    color: #a94442;
+    background-color: #f2dede;
+    border-color: #ebccd1;
+}
+.alert-danger::before {
+    content: "\f057";
+}
+
+/*========  Quizzes ========*/
+.quizzes-time {
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    background: #fff;
+    border: 2px solid #ccc;
+	position: relative;
+}
+.quizzes-time #time-clock {
+    display: block;
+    position: absolute;
+    width: 100%;
+    top: 0;
+    left: 0;
+    text-align: center;
+	font-weight: bold;
+    letter-spacing: 5px;
+}
+.quizzes-time > span#quizzes-time-line {
+    display: block;
+    width: 100%;
+    height: 24px;
+    background: url(../images/timeline-background.jpg) repeat-x;
+	background-size: auto 100%;
+}
+.quizzes-time > span.yellow {
+	background-image: url(../images/timeline-background-yellow.jpg);
+}
+.quizzes-time > span.red {
+	background-image: url(../images/timeline-background-red.jpg);
+}
+.quizzes-content {
+    background: #fff;
+    padding: 20px 30px;
+    border-radius: 20px;
+	position: relative;
+}
+.quizzes span.button {
+    float: right;
+    display: block;
+    background: #2AA8E5;
+    color: #fff;
+    border-radius: 5px;
+    padding: 5px 24px;
+    cursor: pointer;
+    width: auto;
+    line-height: inherit;
+    font-size: inherit;
+}
+span.button.disabled {
+    background: #ccc;
+}
+.quizzes-content-header > h1 {
+    color: #013799;
+    font-size: 24px;
+    line-height: 34px;
+    margin-bottom: 15px;
+}
+.quizzes-content-body {
+	position: relative;
+}
+.quizz-question {
+	text-align: justify;
+}
+.quizzes-controls {
+    overflow: hidden;
+}
+.quizzes-controls > div {
+    float: left;
+    background: #2AA8E5;
+    color: #fff;
+    padding: 5px 20px;
+    border-radius: 5px;
+	cursor: pointer;
+}
+.quizzes-controls > div.disabled {
+    display: none;
+}
+.quizzes-controls {
+    overflow: hidden;
+    margin-top: 20px;
+}
+.quizzes-controls .quizzes-next {
+    float: right;
+}
+.quizz-title {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #013799;
+    font-weight: normal;
+}
+.quizz-content > ul {
+    padding: 0 0 0 20px;
+    margin: 0;
+    list-style: none;
+}
+.quizz-content > ul > li {
+	margin-bottom: 5px;
+}
+.quizz-content > ul > li > input[type="radio"] {
+    display: none;
+}
+.quizzes-question > ul {
+    list-style: none;
+    margin: 0;
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 30px 0;
+    overflow: hidden;
+    text-align: right;
+}
+.quizzes-question .number-question {
+    width: 25%;
+    margin-bottom: 20px;
+	min-width: 35px;
+	float: left;
+}
+.quizzes-question .number-question > span{
+    width: 35px;
+	display: block;
+    line-height: 29px;
+    text-align: center;
+    border-radius: 100%;
+    background: #14A8F1;
+    border: 3px solid #379BCC;
+    color: #fff;
+    cursor: pointer;
+	margin: 0 auto;
+}
+.quizzes-question .number-question.checked > span {
+    border-color: #B1B1B1;
+    background: #ccc;
+}
+.quizzes-question .number-question.active > span {
+    border-color: #86CC4D;
+    background: #62BD18;
+	cursor: context-menu;
+}
+span.question-checkbox {
+    display: inline-block;
+    border: 1px solid #ccc;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    margin-right: 10px;
+	border-radius: 3px;
+}
+span.question-checkbox.checked {
+    background: url(../images/icon-checked.png) no-repeat center;
+    background-size: cover;
+}
+
+/*========  Home ========*/
+.answer-result {
+    background: #fff;
+    padding: 30px 40px;
+    text-align: center;
+    border-radius: 5px;
+}
+.circle-percent {
+    width: 120px;
+    height: 120px;
+    margin: 15px auto 30px;
+    background: #E9E9E9;
+    border-radius: 100%;
+	position: relative;
+    overflow: hidden;
+}
+.circle-content {
+	color: #2CA8E3;
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    top: 5px;
+    left: 5px;
+    border-radius: 100%;
+    background: #fff;
+    line-height: 110px;
+    font-size: 30px;
+}
+.circle-percent .circle-shape {
+	background: #31A8E3;
+	clip: rect(0px,10px,10px,0px);
+}
+.result-title {
+    color: #307BBB;
+    font-size: 20px;
+    font-weight: normal;
+}
+.result-correct .result-title {
+	color: #4db53c;
+}
+.result-incorrect .result-title {
+	color: #ff0000;
+}
+.result-score .result-title {
+    font-size: 36px;
+    line-height: 1.5;
+}
+.result-score {
+    padding: 22px 0;
+}
+
+/*========  User profile ========*/
+.user-profile {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+}
+.user-profile-header {
+    font-size: 24px;
+    line-height: 1.5;
+    color: #013799;
+    font-weight: normal;
+	text-align: center;
+}
+.group-control {
+    margin-bottom: 10px;
+}
+.group-control:last-child {
+    margin-bottom: 0;
+}
+.group-control input {
+    width: 100%;
+    border-radius: 5px;
+}
+.group-control label {
+    margin-bottom: 5px;
+    display: inline-block;
+}
+.button {
+    width: 100%;
+    border-radius: 30px;
+    border: 0;
+    padding: 0 10px;
+    line-height: 36px;
+    color: #fff;
+    display: block;
+    text-align: center;
+    background: #28A8E6;
+	font-size: 20px;
+    outline: none;
+	text-decoration: none !important;
+}
+.button.cancel {
+	background: #ff0000;
+}
+.group-control.button-control {
+    margin-top: 39px;
+}
+.dashboard-option-item .button {
+    max-width: 370px;
+    margin: 0 auto;
+    padding: 10px;
+    font-size: 28px;
+    line-height: 1.5;
+    color: #2aa8e4;
+    background: #fff;
+    box-shadow: 2px 2px 2px #ccc;
+}
+.dashboard-option-item .button:hover {
+    background: #2aa8e4;
+    color: #fff;
+}
+.dashboard-option-item {
+    margin-bottom: 30px;
+}
+.dashboard-option-item:last-child {
+    margin-bottom: 0px;
+}
+.dashboard-options {
+    display: flex;
+    height: 400px;
+    align-items: center;
+}
+.title {
+    font-size: 28px;
+    line-height: 1.5;
+    text-align: center;
+    color: #013799;
+    text-transform: uppercase;
+    font-weight: normal;
+    margin-bottom: 30px;
+}
+.passport-quizz-item {
+    border-radius: 15px;
+    margin-bottom: 30px;
+    transition: 0.5s transform;
+    position: relative;
+    background: #fff;
+    padding: 20px;
+}
+.passport-quizz-item:hover {
+    transform: scale(1.1);
+    box-shadow: 0px 0px 15px #ccc;
+    z-index: 1;
+}
+.passport-quizz-item .button {
+    text-decoration: none;
+    max-width: 100px;
+    display: inline-block;
+    font-size: 18px;
+    margin-right: 10px;
+}
+.passport-quizz-item span.button {
+    background: #ccc;
+}
+.passport-quizz-item .button:last-child {
+    margin-right: 0px;
+}
+.passport-quizz-item:last-child {
+    margin-bottom: 0px;
+}
+.passport-quizz-item-question {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #31a8e2;
+    font-weight: normal;
+}
+.passport-quizz-item-answer {
+    margin-top: 10px;
+    text-align: center;
+}
+.passport-comment-header {
+    font-size: 18px;
+    background: #2ca8e4;
+    color: #fff;
+    padding: 10px 20px;
+    text-transform: uppercase;
+    font-weight: normal;
+    margin-bottom: 0;
+}
+.passport-comment {
+    border-radius: 20px;
+    overflow: hidden;
+}
+.passport-comment-body {
+    padding: 30px 20px;
+    background: #fff;
+}
+.passport-comment-description {
+    margin-bottom: 20px;
+}
+.passport-comment-form table {
+    border-spacing: 0;
+    border-collapse: collapse;
+}
+.passport-comment-form td:first-child {
+    white-space: nowrap;
+    text-align: right;
+    padding-right: 10px;
+}
+.passport-comment-form td:last-child {
+    width: 100%;
+}
+.passport-comment-form td {
+    padding: 5px 0;
+}
+form.passport-comment-form input[type="text"],
+form.passport-comment-form input[type="password"],
+form.passport-comment-form input[type="email"],
+form.passport-comment-form textarea {
+    width: 100%;
+}
+form.passport-comment-form .button {
+    width: 120px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.button-green {
+    background: #32bd36;
+}
+.feedback-form > div {
+    margin-bottom: 10px;
+}
+.feedback-form > div:last-child {
+    margin-bottom: 0px;
+}
+.feedback-content {
+    border: 1px solid #ccc;
+    padding: 5px 10px;
+    height: 160px;
+    overflow-y: auto;
+}
+.feedback-item {
+    margin-bottom: 3px;
+    margin-right: 35px;
+}
+.feedback-item.feedback_admin {
+    text-align: right;
+    margin-right: 0px;
+    margin-left: 35px;
+}
+.feedback-item span {
+    display: inline-block;
+    background: #e2e2e2;
+    padding: 0 10px;
+    border-radius: 20px;
+}
+.feedback-item.feedback_admin span {
+    background: #28A8E6;
+    color: #fff;
+}
+.mobile {
+    display: none;
+}
+
+@media (max-width: 1199px) and (min-width:980px) {
+	.container {
+		width: 960px;
+	}
+}
+@media (max-width: 979px) and (min-width:768px) {
+	.container {
+		width: 738px;
+	}
+}
+@media (max-width: 767px) {
+    .passport-quizz-item:hover {
+        transform: scale(1);
+        z-index: 1;
+    }
+    .desktop {
+        display: none   
+    }
+    .mobile {
+        display: block;
+    }
+	.container {
+		width: 90%;
+	}
+	[class*="span"] {
+		width: 100%;
+		margin: 0 0 15px;
+	}
+	.header-right {
+		float: none;
+		padding-bottom: 0;
+	}
+	.header-right > div {
+		width: 100%;
+		margin: 0 0 20px;
+		text-align: center;
+	}
+	.logo {
+		float: none;
+		padding-bottom: 0;
+		text-align: center;
+	}
+	.header-right > div.user-login {
+		float: right;
+		width: auto;
+	}
+	.header-right > div.feedback {
+		float: left;
+		width: auto;
+	}
+}
+@media (max-width: 480px) {
+	.quizzes-controls > div {
+		font-size: 0;
+		line-height: 0;
+	}
+	.quizzes-controls > div > i {
+		font-size: 15px;
+		line-height: 24px;
+	}
+	.header-right > div.feedback {
+		float: none;
+		width: 100%;
+	}
+	.header-right > div.feedback .feedback-button > span {
+		width: 100%;
+	}
+}
