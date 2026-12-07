@@ -3,6 +3,36 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Quizzes_bank extends Admin_Controller {
 
+
+    private function storeSafeImage($field, $directory)
+    {
+        if (!isset($_FILES[$field]) || (int) $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+            return '';
+        }
+        $file = $_FILES[$field];
+        if ((int) $file['error'] !== UPLOAD_ERR_OK || !isset($file['tmp_name'])
+            || !is_uploaded_file($file['tmp_name']) || (int) $file['size'] > 5242880) {
+            show_error('Ảnh tải lên không hợp lệ hoặc vượt 5 MB.', 422);
+        }
+        $info = @getimagesize($file['tmp_name']);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $allowed = array('image/png' => 'png', 'image/jpeg' => 'jpg');
+        if (!$info || !isset($allowed[$mime]) || $info['mime'] !== $mime
+            || $info[0] <= 0 || $info[1] <= 0 || $info[0] * $info[1] > 4000000) {
+            show_error('Chỉ cho phép PNG/JPEG hợp lệ, tối đa 4 triệu điểm ảnh.', 422);
+        }
+        $directory = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR;
+        if (!is_dir($directory) || !is_writable($directory)) {
+            show_error('Thư mục lưu ảnh chưa được cấu hình an toàn.', 500);
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
+        if (!move_uploaded_file($file['tmp_name'], $directory . $name)) {
+            show_error('Không thể lưu ảnh.', 500);
+        }
+
+        return $name;
+    }
+
     public function __construct(){
         parent::__construct();
 		$this->load->model('quizzes_bank_m');
@@ -121,35 +151,12 @@ class Quizzes_bank extends Admin_Controller {
 		
 		if($this->input->post('submit')){
 			
-			$target_dir = config_item('target_dir');
-			
-			if(isset($_FILES['question_images']['name']) AND $_FILES['question_images']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['question_images']['name']))) { unlink($target_dir . basename($_FILES['question_images']['name'])); }
-				$target_file0 = $target_dir . basename($_FILES["question_images"]["name"]);
-				move_uploaded_file($_FILES["question_images"]["tmp_name"], $target_file0);
-			}
-			if(isset($_FILES['image_1']['name']) AND $_FILES['image_1']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_1']['name']))) { unlink($target_dir . basename($_FILES['image_1']['name'])); }
-				$target_file1 = $target_dir . basename($_FILES["image_1"]["name"]);
-				move_uploaded_file($_FILES["image_1"]["tmp_name"], $target_file1);
-			}
-			if(isset($_FILES['image_2']['name']) AND $_FILES['image_2']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_2']['name']))) { unlink($target_dir . basename($_FILES['image_2']['name'])); }
-				$target_file2 = $target_dir . basename($_FILES["image_2"]["name"]);
-				move_uploaded_file($_FILES["image_2"]["tmp_name"], $target_file2);
-			}
-			if(isset($_FILES['image_3']['name']) AND $_FILES['image_3']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_3']['name']))) { unlink($target_dir . basename($_FILES['image_3']['name'])); }
-				$target_file3 = $target_dir . basename($_FILES["image_3"]["name"]);
-				move_uploaded_file($_FILES["image_3"]["tmp_name"], $target_file3);
-			}
-			if(isset($_FILES['image_4']['name']) AND $_FILES['image_4']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_4']['name']))) { unlink($target_dir . basename($_FILES['image_4']['name'])); }
-				$target_file4 = $target_dir . basename($_FILES["image_4"]["name"]);
-				move_uploaded_file($_FILES["image_4"]["tmp_name"], $target_file4);
-			}
-			
-			$json = array();
+			$uploads = array();
+            foreach (array('question_images', 'image_1', 'image_2', 'image_3', 'image_4') as $field) {
+                $uploads[$field] = $this->storeSafeImage($field, config_item('target_dir'));
+            }
+
+            $json = array();
 			$json[1] = $this->input->post('q_value')[0];
 			$json[2] = $this->input->post('q_value')[1];
 			$json[3] = $this->input->post('q_value')[2];
@@ -163,11 +170,11 @@ class Quizzes_bank extends Admin_Controller {
 				'level' => $this->input->post('level'),
 				'quiz_cid' => $this->input->post('quiz_cid'),
 				'status' => $this->input->post('status'),
-				'question_images' => (isset($_FILES['question_images']['name']))?$_FILES['question_images']['name']:'',
-				'qvalue_1' => (isset($_FILES['image_1']['name']))?$_FILES['image_1']['name']:'',
-				'qvalue_2' => (isset($_FILES['image_2']['name']))?$_FILES['image_2']['name']:'',
-				'qvalue_3' => (isset($_FILES['image_3']['name']))?$_FILES['image_3']['name']:'',
-				'qvalue_4' => (isset($_FILES['image_4']['name']))?$_FILES['image_4']['name']:'',
+				'question_images' => $uploads['question_images'] !== '' ? $uploads['question_images'] : (isset($this->data['quizzes_bank']['question_images']) ? $this->data['quizzes_bank']['question_images'] : ''),
+				'qvalue_1' => $uploads['image_1'] !== '' ? $uploads['image_1'] : (isset($this->data['quizzes_bank']['qvalue_1']) ? $this->data['quizzes_bank']['qvalue_1'] : ''),
+				'qvalue_2' => $uploads['image_2'] !== '' ? $uploads['image_2'] : (isset($this->data['quizzes_bank']['qvalue_2']) ? $this->data['quizzes_bank']['qvalue_2'] : ''),
+				'qvalue_3' => $uploads['image_3'] !== '' ? $uploads['image_3'] : (isset($this->data['quizzes_bank']['qvalue_3']) ? $this->data['quizzes_bank']['qvalue_3'] : ''),
+				'qvalue_4' => $uploads['image_4'] !== '' ? $uploads['image_4'] : (isset($this->data['quizzes_bank']['qvalue_4']) ? $this->data['quizzes_bank']['qvalue_4'] : ''),
 			);
 			if($this->quizzes_bank_m->save($data, $id)){
 				$this->session->set_userdata('alert','Chỉnh sửa thành công');
@@ -194,35 +201,12 @@ class Quizzes_bank extends Admin_Controller {
 			$this->form_validation->set_rules($rules);
 			if ($this->form_validation->run() == TRUE) {
 				
-				$target_dir = config_item('target_dir');
-			
-				if(isset($_FILES['question_images']['name']) AND $_FILES['question_images']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['question_images']['name']))) { unlink($target_dir . basename($_FILES['question_images']['name'])); }
-					$target_file0 = $target_dir . basename($_FILES["question_images"]["name"]);
-					move_uploaded_file($_FILES["question_images"]["tmp_name"], $target_file0);
-				}
-				if(isset($_FILES['image_1']['name']) AND $_FILES['image_1']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_1']['name']))) { unlink($target_dir . basename($_FILES['image_1']['name'])); }
-					$target_file1 = $target_dir . basename($_FILES["image_1"]["name"]);
-					move_uploaded_file($_FILES["image_1"]["tmp_name"], $target_file1);
-				}
-				if(isset($_FILES['image_2']['name']) AND $_FILES['image_2']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_2']['name']))) { unlink($target_dir . basename($_FILES['image_2']['name'])); }
-					$target_file2 = $target_dir . basename($_FILES["image_2"]["name"]);
-					move_uploaded_file($_FILES["image_2"]["tmp_name"], $target_file2);
-				}
-				if(isset($_FILES['image_3']['name']) AND $_FILES['image_3']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_3']['name']))) { unlink($target_dir . basename($_FILES['image_3']['name'])); }
-					$target_file3 = $target_dir . basename($_FILES["image_3"]["name"]);
-					move_uploaded_file($_FILES["image_3"]["tmp_name"], $target_file3);
-				}
-				if(isset($_FILES['image_4']['name']) AND $_FILES['image_4']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_4']['name']))) { unlink($target_dir . basename($_FILES['image_4']['name'])); }
-					$target_file4 = $target_dir . basename($_FILES["image_4"]["name"]);
-					move_uploaded_file($_FILES["image_4"]["tmp_name"], $target_file4);
-				}
-				
-				$json = array();
+				$uploads = array();
+            foreach (array('question_images', 'image_1', 'image_2', 'image_3', 'image_4') as $field) {
+                $uploads[$field] = $this->storeSafeImage($field, config_item('target_dir'));
+            }
+
+            $json = array();
 				$json[1] = $this->input->post('q_value')[0];
 				$json[2] = $this->input->post('q_value')[1];
 				$json[3] = $this->input->post('q_value')[2];
@@ -235,11 +219,11 @@ class Quizzes_bank extends Admin_Controller {
 					'level' => $this->input->post('level'),
 					'quiz_cid' => $this->input->post('quiz_cid'),
 					'status' => $this->input->post('status'),
-					'question_images' => (isset($_FILES['question_images']['name']))?$_FILES['question_images']['name']:'',
-					'qvalue_1' => (isset($_FILES['image_1']['name']))?$_FILES['image_1']['name']:'',
-					'qvalue_2' => (isset($_FILES['image_2']['name']))?$_FILES['image_2']['name']:'',
-					'qvalue_3' => (isset($_FILES['image_3']['name']))?$_FILES['image_3']['name']:'',
-					'qvalue_4' => (isset($_FILES['image_4']['name']))?$_FILES['image_4']['name']:'',
+					'question_images' => $uploads['question_images'],
+					'qvalue_1' => $uploads['image_1'],
+					'qvalue_2' => $uploads['image_2'],
+					'qvalue_3' => $uploads['image_3'],
+					'qvalue_4' => $uploads['image_4'],
 				);
 				if($this->quizzes_bank_m->save($data, NULL)){
 					$this->data['error'] = 'Tạo câu hỏi thành công!';
