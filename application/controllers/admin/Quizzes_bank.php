@@ -3,6 +3,36 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Quizzes_bank extends Admin_Controller {
 
+
+    private function storeSafeImage($field, $directory)
+    {
+        if (!isset($_FILES[$field]) || (int) $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
+            return '';
+        }
+        $file = $_FILES[$field];
+        if ((int) $file['error'] !== UPLOAD_ERR_OK || !isset($file['tmp_name'])
+            || !is_uploaded_file($file['tmp_name']) || (int) $file['size'] > 5242880) {
+            show_error('Ảnh tải lên không hợp lệ hoặc vượt 5 MB.', 422);
+        }
+        $info = @getimagesize($file['tmp_name']);
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $allowed = array('image/png' => 'png', 'image/jpeg' => 'jpg');
+        if (!$info || !isset($allowed[$mime]) || $info['mime'] !== $mime
+            || $info[0] <= 0 || $info[1] <= 0 || $info[0] * $info[1] > 4000000) {
+            show_error('Chỉ cho phép PNG/JPEG hợp lệ, tối đa 4 triệu điểm ảnh.', 422);
+        }
+        $directory = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR;
+        if (!is_dir($directory) || !is_writable($directory)) {
+            show_error('Thư mục lưu ảnh chưa được cấu hình an toàn.', 500);
+        }
+        $name = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
+        if (!move_uploaded_file($file['tmp_name'], $directory . $name)) {
+            show_error('Không thể lưu ảnh.', 500);
+        }
+
+        return $name;
+    }
+
     public function __construct(){
         parent::__construct();
 		$this->load->model('quizzes_bank_m');
@@ -44,7 +74,7 @@ class Quizzes_bank extends Admin_Controller {
             $keyword = urldecode($getVar['keyword']);
 			$sortUrl .= '/keyword/'.urldecode($getVar['keyword']);
 			$pageUrl .= '/keyword/'.urldecode($getVar['keyword']);
-			$where .= " question LIKE '%".urldecode($getVar['keyword'])."%'";
+			$where .= " question LIKE ".$this->db->escape('%'.$keyword.'%');
 				    
 		}
         #If sort
@@ -113,7 +143,7 @@ class Quizzes_bank extends Admin_Controller {
 	
 	public function view($id) {
 		
-		$this->data['quizzes_bank'] = $this->quizzes_bank_m->get_by("id = ".$id, 1);
+		$this->data['quizzes_bank'] = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 		$this->data['quizzes_cate'] = $this->quizzes_cate_m->get();
 		$this->data['quizzes_bank'] = $this->data['quizzes_bank'][0];
 		
@@ -121,35 +151,12 @@ class Quizzes_bank extends Admin_Controller {
 		
 		if($this->input->post('submit')){
 			
-			$target_dir = config_item('target_dir');
-			
-			if(isset($_FILES['question_images']['name']) AND $_FILES['question_images']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['question_images']['name']))) { unlink($target_dir . basename($_FILES['question_images']['name'])); }
-				$target_file0 = $target_dir . basename($_FILES["question_images"]["name"]);
-				move_uploaded_file($_FILES["question_images"]["tmp_name"], $target_file0);
-			}
-			if(isset($_FILES['image_1']['name']) AND $_FILES['image_1']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_1']['name']))) { unlink($target_dir . basename($_FILES['image_1']['name'])); }
-				$target_file1 = $target_dir . basename($_FILES["image_1"]["name"]);
-				move_uploaded_file($_FILES["image_1"]["tmp_name"], $target_file1);
-			}
-			if(isset($_FILES['image_2']['name']) AND $_FILES['image_2']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_2']['name']))) { unlink($target_dir . basename($_FILES['image_2']['name'])); }
-				$target_file2 = $target_dir . basename($_FILES["image_2"]["name"]);
-				move_uploaded_file($_FILES["image_2"]["tmp_name"], $target_file2);
-			}
-			if(isset($_FILES['image_3']['name']) AND $_FILES['image_3']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_3']['name']))) { unlink($target_dir . basename($_FILES['image_3']['name'])); }
-				$target_file3 = $target_dir . basename($_FILES["image_3"]["name"]);
-				move_uploaded_file($_FILES["image_3"]["tmp_name"], $target_file3);
-			}
-			if(isset($_FILES['image_4']['name']) AND $_FILES['image_4']['name'] != ''){
-				if (file_exists($target_dir . basename($_FILES['image_4']['name']))) { unlink($target_dir . basename($_FILES['image_4']['name'])); }
-				$target_file4 = $target_dir . basename($_FILES["image_4"]["name"]);
-				move_uploaded_file($_FILES["image_4"]["tmp_name"], $target_file4);
-			}
-			
-			$json = array();
+			$uploads = array();
+            foreach (array('question_images', 'image_1', 'image_2', 'image_3', 'image_4') as $field) {
+                $uploads[$field] = $this->storeSafeImage($field, config_item('target_dir'));
+            }
+
+            $json = array();
 			$json[1] = $this->input->post('q_value')[0];
 			$json[2] = $this->input->post('q_value')[1];
 			$json[3] = $this->input->post('q_value')[2];
@@ -163,11 +170,11 @@ class Quizzes_bank extends Admin_Controller {
 				'level' => $this->input->post('level'),
 				'quiz_cid' => $this->input->post('quiz_cid'),
 				'status' => $this->input->post('status'),
-				'question_images' => (isset($_FILES['question_images']['name']))?$_FILES['question_images']['name']:'',
-				'qvalue_1' => (isset($_FILES['image_1']['name']))?$_FILES['image_1']['name']:'',
-				'qvalue_2' => (isset($_FILES['image_2']['name']))?$_FILES['image_2']['name']:'',
-				'qvalue_3' => (isset($_FILES['image_3']['name']))?$_FILES['image_3']['name']:'',
-				'qvalue_4' => (isset($_FILES['image_4']['name']))?$_FILES['image_4']['name']:'',
+				'question_images' => $uploads['question_images'] !== '' ? $uploads['question_images'] : (isset($this->data['quizzes_bank']['question_images']) ? $this->data['quizzes_bank']['question_images'] : ''),
+				'qvalue_1' => $uploads['image_1'] !== '' ? $uploads['image_1'] : (isset($this->data['quizzes_bank']['qvalue_1']) ? $this->data['quizzes_bank']['qvalue_1'] : ''),
+				'qvalue_2' => $uploads['image_2'] !== '' ? $uploads['image_2'] : (isset($this->data['quizzes_bank']['qvalue_2']) ? $this->data['quizzes_bank']['qvalue_2'] : ''),
+				'qvalue_3' => $uploads['image_3'] !== '' ? $uploads['image_3'] : (isset($this->data['quizzes_bank']['qvalue_3']) ? $this->data['quizzes_bank']['qvalue_3'] : ''),
+				'qvalue_4' => $uploads['image_4'] !== '' ? $uploads['image_4'] : (isset($this->data['quizzes_bank']['qvalue_4']) ? $this->data['quizzes_bank']['qvalue_4'] : ''),
 			);
 			if($this->quizzes_bank_m->save($data, $id)){
 				$this->session->set_userdata('alert','Chỉnh sửa thành công');
@@ -194,35 +201,12 @@ class Quizzes_bank extends Admin_Controller {
 			$this->form_validation->set_rules($rules);
 			if ($this->form_validation->run() == TRUE) {
 				
-				$target_dir = config_item('target_dir');
-			
-				if(isset($_FILES['question_images']['name']) AND $_FILES['question_images']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['question_images']['name']))) { unlink($target_dir . basename($_FILES['question_images']['name'])); }
-					$target_file0 = $target_dir . basename($_FILES["question_images"]["name"]);
-					move_uploaded_file($_FILES["question_images"]["tmp_name"], $target_file0);
-				}
-				if(isset($_FILES['image_1']['name']) AND $_FILES['image_1']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_1']['name']))) { unlink($target_dir . basename($_FILES['image_1']['name'])); }
-					$target_file1 = $target_dir . basename($_FILES["image_1"]["name"]);
-					move_uploaded_file($_FILES["image_1"]["tmp_name"], $target_file1);
-				}
-				if(isset($_FILES['image_2']['name']) AND $_FILES['image_2']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_2']['name']))) { unlink($target_dir . basename($_FILES['image_2']['name'])); }
-					$target_file2 = $target_dir . basename($_FILES["image_2"]["name"]);
-					move_uploaded_file($_FILES["image_2"]["tmp_name"], $target_file2);
-				}
-				if(isset($_FILES['image_3']['name']) AND $_FILES['image_3']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_3']['name']))) { unlink($target_dir . basename($_FILES['image_3']['name'])); }
-					$target_file3 = $target_dir . basename($_FILES["image_3"]["name"]);
-					move_uploaded_file($_FILES["image_3"]["tmp_name"], $target_file3);
-				}
-				if(isset($_FILES['image_4']['name']) AND $_FILES['image_4']['name'] != ''){
-					if (file_exists($target_dir . basename($_FILES['image_4']['name']))) { unlink($target_dir . basename($_FILES['image_4']['name'])); }
-					$target_file4 = $target_dir . basename($_FILES["image_4"]["name"]);
-					move_uploaded_file($_FILES["image_4"]["tmp_name"], $target_file4);
-				}
-				
-				$json = array();
+				$uploads = array();
+            foreach (array('question_images', 'image_1', 'image_2', 'image_3', 'image_4') as $field) {
+                $uploads[$field] = $this->storeSafeImage($field, config_item('target_dir'));
+            }
+
+            $json = array();
 				$json[1] = $this->input->post('q_value')[0];
 				$json[2] = $this->input->post('q_value')[1];
 				$json[3] = $this->input->post('q_value')[2];
@@ -235,11 +219,11 @@ class Quizzes_bank extends Admin_Controller {
 					'level' => $this->input->post('level'),
 					'quiz_cid' => $this->input->post('quiz_cid'),
 					'status' => $this->input->post('status'),
-					'question_images' => (isset($_FILES['question_images']['name']))?$_FILES['question_images']['name']:'',
-					'qvalue_1' => (isset($_FILES['image_1']['name']))?$_FILES['image_1']['name']:'',
-					'qvalue_2' => (isset($_FILES['image_2']['name']))?$_FILES['image_2']['name']:'',
-					'qvalue_3' => (isset($_FILES['image_3']['name']))?$_FILES['image_3']['name']:'',
-					'qvalue_4' => (isset($_FILES['image_4']['name']))?$_FILES['image_4']['name']:'',
+					'question_images' => $uploads['question_images'],
+					'qvalue_1' => $uploads['image_1'],
+					'qvalue_2' => $uploads['image_2'],
+					'qvalue_3' => $uploads['image_3'],
+					'qvalue_4' => $uploads['image_4'],
 				);
 				if($this->quizzes_bank_m->save($data, NULL)){
 					$this->data['error'] = 'Tạo câu hỏi thành công!';
@@ -265,7 +249,7 @@ class Quizzes_bank extends Admin_Controller {
 				
 				$target_dir = config_item('target_dir');
 				
-				$quizzes_bank = $this->quizzes_bank_m->get_by("id = ".$id, 1);
+				$quizzes_bank = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 				$quizzes_bank = $quizzes_bank[0];
 				
 				if(isset($quizzes_bank['question_images']) AND $quizzes_bank['question_images'] != ''){
@@ -303,7 +287,7 @@ class Quizzes_bank extends Admin_Controller {
 	}
 	
 	public function publish($id) {
-		$item = $this->quizzes_bank_m->get_by("id = $id",1);
+		$item = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 		if($item){
 			if($item[0]['status']){
 				$data = array("status" => 0);
@@ -318,60 +302,84 @@ class Quizzes_bank extends Admin_Controller {
 		}
 	}
 	
-	function importExcel()
-	{
-		$this->data['submenu_active'] = 'quizzes_bank_import';
-		if($this->input->post('submit'))
-		{
-			$file = $_FILES['myfile']['tmp_name'];
-			$handle = fopen($file, "r");
-			$c = 0;
-			while(($filesop = fgetcsv($handle, 1000, ",")) !== false)
-			{
-				$question = $filesop[1];
-				$answers = $filesop[2];
-				$q_group_id = $this->input->post('question_category');
-				
-				$json = array();
-				$json[1] = $filesop[3];
-				$json[2] = $filesop[4];
-				$json[3] = $filesop[5];
-				$json[4] = $filesop[6];
-				$q_value = json_encode($json,JSON_UNESCAPED_UNICODE);
-				
-				$data = array(
-					'question' => $filesop[1], 
-					'q_value' => $q_value, 
-					'answers' => $filesop[2], 
-					'description' => '', 
-					'level' => $this->input->post('level'), 
-					'quiz_cid' => $q_group_id, 
-					'ugid' => $this->session->userdata('group'),
-					'status' => 1
-				);
-				$c = $c + 1;
-				if($this->quizzes_bank_m->save($data, NULL)){
-					$this->session->set_userdata('alert','Import vào dữ liệu nhân viên thành công. Bạn đã nhập '. $c .' recoreds');
-					$this->session->set_userdata('alert_type','success');
-				}else{
-					$this->session->set_userdata('alert','Lỗi không thể cập nhật dữ liệu!');
-					$this->session->set_userdata('alert_type','warning');
-					echo $this->db->_error_message();
-					echo $this->db->_error_number();
-				}
-			}
-			redirect(base_url().'/admin/quizzes_bank/importExcel','refresh');
-		}
-		
-		$question_category = $this->db->query("SELECT cid, category_name FROM `eapp_quiz_category`");
-		
-		$this->data['question_category'] = $question_category->result_array();
-		
-		$this->data['error'] = @$this->data['session']['alert'];
-		$this->data['error_type'] = @$this->data['session']['alert_type'];
-		$this->session->unset_userdata('alert');
-		$this->session->unset_userdata('alert_type');
-		$this->data['main'] = 'admin/quizzes_bank/import';
-    	$this->smarty->view('admin/layout_main.tpl', $this->data);
-	}
+    function importExcel()
+    {
+        $this->data['submenu_active'] = 'quizzes_bank_import';
+        if ($this->input->post('submit')) {
+            $file = isset($_FILES['myfile']) ? $_FILES['myfile'] : null;
+            if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2097152
+                || !is_uploaded_file($file['tmp_name']) || strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'csv') {
+                show_error('Chỉ chấp nhận file CSV hợp lệ tối đa 2 MB.', 422);
+            }
+            $category = (int) $this->input->post('question_category');
+            $level = (string) $this->input->post('level');
+            if ($category <= 0 || !in_array($level, array('0', '1'), true)
+                || !$this->db->get_where('quiz_category', array('cid' => $category, 'status' => 1))->num_rows()) {
+                show_error('Chủ đề hoặc độ khó không hợp lệ.', 422);
+            }
+            $handle = fopen($file['tmp_name'], 'r');
+            if (!$handle) {
+                show_error('Không đọc được tệp CSV.', 422);
+            }
+            $rows = array();
+            try {
+                while (($parts = fgetcsv($handle, 0, ',', '"', '')) !== false) {
+                    if (count($parts) !== 7 || count($rows) >= 1000
+                        || !mb_check_encoding(implode('', $parts), 'UTF-8')) {
+                        show_error('Dòng CSV sai định dạng hoặc vượt quá 1000 dòng.', 422);
+                    }
+                    $question = trim($parts[1]);
+                    $answer = trim($parts[2]);
+                    if ($question === '' || strlen($question) > 10000
+                        || !in_array($answer, array('1', '2', '3', '4', 'A', 'B', 'C', 'D'), true)) {
+                        show_error('Nội dung câu hỏi hoặc đáp án không hợp lệ.', 422);
+                    }
+                    $options = array(1 => $parts[3], 2 => $parts[4], 3 => $parts[5], 4 => $parts[6]);
+                    if (in_array('', array_map('trim', $options), true)) {
+                        show_error('Câu hỏi phải có bốn lựa chọn.', 422);
+                    }
+                    $rows[] = array(
+                        'question' => $question,
+                        'q_value' => json_encode($options, JSON_UNESCAPED_UNICODE),
+                        'answers' => $answer,
+                        'description' => '',
+                        'level' => $level,
+                        'quiz_cid' => $category,
+                        'ugid' => $this->session->userdata('group'),
+                        'status' => 1
+                    );
+                }
+            } finally {
+                fclose($handle);
+            }
+            if (count($rows) === 0) {
+                show_error('File CSV không có câu hỏi.', 422);
+            }
+            $this->db->trans_begin();
+            $ok = true;
+            foreach ($rows as $data) {
+                if (!$this->quizzes_bank_m->save($data, NULL)) {
+                    $ok = false;
+                    break;
+                }
+            }
+            if (!$ok || $this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                show_error('Import thất bại; đã hủy toàn bộ bản ghi của lô này.', 422);
+            }
+            $this->db->trans_commit();
+            $this->session->set_userdata('alert', 'Import thành công ' . count($rows) . ' câu hỏi.');
+            $this->session->set_userdata('alert_type', 'success');
+            redirect(base_url().'admin/quizzes_bank/importExcel', 'refresh');
+        }
+
+        $question_category = $this->db->query("SELECT cid, category_name FROM eapp_quiz_category");
+        $this->data['question_category'] = $question_category->result_array();
+        $this->data['error'] = @$this->data['session']['alert'];
+        $this->data['error_type'] = @$this->data['session']['alert_type'];
+        $this->session->unset_userdata('alert');
+        $this->session->unset_userdata('alert_type');
+        $this->data['main'] = 'admin/quizzes_bank/import';
+        $this->smarty->view('admin/layout_main.tpl', $this->data);
+    }
 }

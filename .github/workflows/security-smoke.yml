@@ -1,0 +1,36 @@
+name: Legacy PHP security smoke
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['security/*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: fileinfo, gd, mbstring, mysqli
+          coverage: none
+      - name: Lint edited legacy PHP
+        run: |
+          set -eu
+          for f in application/config/database.php application/config/config.php application/config/cms_config.php application/controllers/admin/Quizzes_bank.php application/controllers/admin/Quizzes_cate.php application/controllers/admin/User.php; do
+            php -l "$f"
+          done
+      - name: Required security guards present
+        run: |
+          set -eu
+          grep -Fq "getenv('QUIZ_DB_PASSWORD')" application/config/database.php
+          grep -Fq "getenv('QUIZ_SMTP_PASSWORD')" application/config/cms_config.php
+          grep -Fq 'storeSafeImage' application/controllers/admin/Quizzes_bank.php
+          test -f uploads/.htaccess

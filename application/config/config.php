@@ -33,7 +33,7 @@ function __autoload($classname) {
 	}
 }
 
-$config['base_url'] = 'http://joblinks.idn.vn/';
+$config['base_url'] = getenv('QUIZ_BASE_URL') ?: 'http://127.0.0.1/';
 
 /*
 |--------------------------------------------------------------------------
@@ -324,7 +324,7 @@ $config['cache_query_string'] = FALSE;
 | https://codeigniter.com/user_guide/libraries/encryption.html
 |
 */
-$config['encryption_key'] = 'ec1e17a65d51fee500eb2b4e49fa1372';
+$config['encryption_key'] = getenv('QUIZ_LEGACY_ENCRYPTION_KEY') ?: '';
 
 /*
 |--------------------------------------------------------------------------
@@ -403,7 +403,7 @@ $config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
-$config['cookie_secure']	= FALSE;
+$config['cookie_secure'] = getenv('QUIZ_HTTPS_ONLY') === '1';
 $config['cookie_httponly'] 	= FALSE;
 
 /*

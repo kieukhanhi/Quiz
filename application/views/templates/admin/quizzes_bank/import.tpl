@@ -19,7 +19,7 @@
 		<h1 class="content-title">Import câu hỏi</h1>
 	</div>
 	<div class="body-content-body">
-		<form role="form" action="#" method="post" enctype="multipart/form-data">
+		<form id="quiz-import-form" role="form" action="#" method="post" enctype="multipart/form-data">
 			<div class="group-control">
 				<select name="question_category">
 					{foreach from=$question_category key=k item=v}
@@ -55,11 +55,16 @@
 				</div>
 			</div>
 			<div class="group-control">
-				<label for="myfile">File Upload: <input type="file" class="form-control" name="myfile" id="myfile" multiple></label>
+				<label for="myfile">File Upload: <input type="file" class="form-control" name="myfile" id="myfile" accept=".csv,text/csv" required></label>
 			</div>    
-			<input type="submit" name="submit" class="button" value="Upload" />
+			<input type="submit" name="submit" class="button" value="Bắt đầu import" />
 		</form>
+        <p id="quiz-import-loading" style="display:none" role="status" aria-live="polite">Đang import câu hỏi, vui lòng không gửi lại...</p>
 		<script>
+            esc("#quiz-import-form").on("submit", function(){
+                esc("#quiz-import-loading").show();
+                esc(this).find('input[type="submit"]').prop("disabled", true).val("Đang import...");
+            });
 			esc(".display-value > span").click(function(){
 				esc(this).toggleClass("active");
 				esc(this).parent().children("ul").slideToggle();
