@@ -43,7 +43,7 @@ class Quizzes_cate extends Admin_Controller {
 			
 			$sortUrl .= '/keyword/'.urldecode($getVar['keyword']);
 			$pageUrl .= '/keyword/'.urldecode($getVar['keyword']);
-			$where .= " category_name LIKE '%".urldecode($getVar['keyword'])."%'";
+			$where .= " category_name LIKE ".$this->db->escape('%'.$keyword.'%');
 				    
 		}
         #If sort
@@ -111,15 +111,15 @@ class Quizzes_cate extends Admin_Controller {
 	
 	public function view($id) {
 		
-		$this->data['quizzes_cate'] = $this->quizzes_cate_m->get_by("cid = ".$id, 1);
+		$this->data['quizzes_cate'] = $this->quizzes_cate_m->get_by("cid = ".(int) $id, 1);
 		$this->data['quizzes_cate'] = $this->data['quizzes_cate'][0];
 		if($this->input->post('submit')){
 			if($this->quizzes_cate_m->save(array('category_name' => $this->input->post('category_name'),'status' => (int)$this->input->post('category_status')), $id)){
 				$this->session->set_userdata('alert','Chỉnh sửa thành công');
 				$this->session->set_userdata('alert_type','success');
 			}else{
-				$this->session->set_userdata('alert','Chỉnh sửa thành công');
-				$this->session->set_userdata('alert_type','success');
+				$this->session->set_userdata('alert','Chỉnh sửa không thành công');
+				$this->session->set_userdata('alert_type','warning');
 			}
 			redirect(base_url().'/admin/quizzes_cate/view/'.$this->data['quizzes_cate']['cid'],'refresh');
 		}
@@ -165,7 +165,7 @@ class Quizzes_cate extends Admin_Controller {
 	}
 	
 	public function publish($id) {
-		$item = $this->quizzes_cate_m->get_by("cid = $id",1);
+		$item = $this->quizzes_cate_m->get_by("cid = ".(int) $id, 1);
 		if($item){
 			if($item[0]['status']){
 				$data = array("status" => 0);

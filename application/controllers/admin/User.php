@@ -995,9 +995,9 @@ class User extends Admin_Controller
 		// Process form
 		if ($this->form_validation->run() == TRUE) {
 			$email = $this->input->post('email');
-			$user = $this->user_m->get_by("email like '%".$email."%'",1);
+			$user = $this->user_m->get_by('email = '.$this->db->escape($email),1);
 			if($user){
-				$date = substr(md5(date("d/m/Y h:i:s")),0,8);
+				$date = bin2hex(random_bytes(16));
 				$new_pass = $this->user_m->hash($date);
 				$id = $user[0]['id'];
 				$this->user_m->save(array("password" => $new_pass),$id);
@@ -1018,7 +1018,7 @@ class User extends Admin_Controller
 						'Mật khẩu: '.$date.
 						'<br/>Trân trọng!';
 				$ci->email->initialize($config);
-				$ci->email->from('ngonluavocam1994@gmail.com', 'Dương Silver');
+				$ci->email->from(config_item('from_email'), config_item('from_name'));
 				$list = array($email);
 				$ci->email->to($list);
 				$ci->email->subject('Thông tin tài khoản - Fonterra');

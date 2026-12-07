@@ -44,7 +44,7 @@ class Quizzes_bank extends Admin_Controller {
             $keyword = urldecode($getVar['keyword']);
 			$sortUrl .= '/keyword/'.urldecode($getVar['keyword']);
 			$pageUrl .= '/keyword/'.urldecode($getVar['keyword']);
-			$where .= " question LIKE '%".urldecode($getVar['keyword'])."%'";
+			$where .= " question LIKE ".$this->db->escape('%'.$keyword.'%');
 				    
 		}
         #If sort
@@ -113,7 +113,7 @@ class Quizzes_bank extends Admin_Controller {
 	
 	public function view($id) {
 		
-		$this->data['quizzes_bank'] = $this->quizzes_bank_m->get_by("id = ".$id, 1);
+		$this->data['quizzes_bank'] = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 		$this->data['quizzes_cate'] = $this->quizzes_cate_m->get();
 		$this->data['quizzes_bank'] = $this->data['quizzes_bank'][0];
 		
@@ -265,7 +265,7 @@ class Quizzes_bank extends Admin_Controller {
 				
 				$target_dir = config_item('target_dir');
 				
-				$quizzes_bank = $this->quizzes_bank_m->get_by("id = ".$id, 1);
+				$quizzes_bank = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 				$quizzes_bank = $quizzes_bank[0];
 				
 				if(isset($quizzes_bank['question_images']) AND $quizzes_bank['question_images'] != ''){
@@ -303,7 +303,7 @@ class Quizzes_bank extends Admin_Controller {
 	}
 	
 	public function publish($id) {
-		$item = $this->quizzes_bank_m->get_by("id = $id",1);
+		$item = $this->quizzes_bank_m->get_by("id = ".(int) $id, 1);
 		if($item){
 			if($item[0]['status']){
 				$data = array("status" => 0);
