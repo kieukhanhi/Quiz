@@ -302,60 +302,84 @@ class Quizzes_bank extends Admin_Controller {
 		}
 	}
 	
-	function importExcel()
-	{
-		$this->data['submenu_active'] = 'quizzes_bank_import';
-		if($this->input->post('submit'))
-		{
-			$file = $_FILES['myfile']['tmp_name'];
-			$handle = fopen($file, "r");
-			$c = 0;
-			while(($filesop = fgetcsv($handle, 1000, ",")) !== false)
-			{
-				$question = $filesop[1];
-				$answers = $filesop[2];
-				$q_group_id = $this->input->post('question_category');
-				
-				$json = array();
-				$json[1] = $filesop[3];
-				$json[2] = $filesop[4];
-				$json[3] = $filesop[5];
-				$json[4] = $filesop[6];
-				$q_value = json_encode($json,JSON_UNESCAPED_UNICODE);
-				
-				$data = array(
-					'question' => $filesop[1], 
-					'q_value' => $q_value, 
-					'answers' => $filesop[2], 
-					'description' => '', 
-					'level' => $this->input->post('level'), 
-					'quiz_cid' => $q_group_id, 
-					'ugid' => $this->session->userdata('group'),
-					'status' => 1
-				);
-				$c = $c + 1;
-				if($this->quizzes_bank_m->save($data, NULL)){
-					$this->session->set_userdata('alert','Import vào dữ liệu nhân viên thành công. Bạn đã nhập '. $c .' recoreds');
-					$this->session->set_userdata('alert_type','success');
-				}else{
-					$this->session->set_userdata('alert','Lỗi không thể cập nhật dữ liệu!');
-					$this->session->set_userdata('alert_type','warning');
-					echo $this->db->_error_message();
-					echo $this->db->_error_number();
-				}
-			}
-			redirect(base_url().'/admin/quizzes_bank/importExcel','refresh');
-		}
-		
-		$question_category = $this->db->query("SELECT cid, category_name FROM `eapp_quiz_category`");
-		
-		$this->data['question_category'] = $question_category->result_array();
-		
-		$this->data['error'] = @$this->data['session']['alert'];
-		$this->data['error_type'] = @$this->data['session']['alert_type'];
-		$this->session->unset_userdata('alert');
-		$this->session->unset_userdata('alert_type');
-		$this->data['main'] = 'admin/quizzes_bank/import';
-    	$this->smarty->view('admin/layout_main.tpl', $this->data);
-	}
+    function importExcel()
+    {
+        $this->data['submenu_active'] = 'quizzes_bank_import';
+        if ($this->input->post('submit')) {
+            $file = isset($_FILES['myfile']) ? $_FILES['myfile'] : null;
+            if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2097152
+                || !is_uploaded_file($file['tmp_name']) || strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'csv') {
+                show_error('Chỉ chấp nhận file CSV hợp lệ tối đa 2 MB.', 422);
+            }
+            $category = (int) $this->input->post('question_category');
+            $level = (string) $this->input->post('level');
+            if ($category <= 0 || !in_array($level, array('0', '1'), true)
+                || !$this->db->get_where('quiz_category', array('cid' => $category, 'status' => 1))->num_rows()) {
+                show_error('Chủ đề hoặc độ khó không hợp lệ.', 422);
+            }
+            $handle = fopen($file['tmp_name'], 'r');
+            if (!$handle) {
+                show_error('Không đọc được tệp CSV.', 422);
+            }
+            $rows = array();
+            try {
+                while (($parts = fgetcsv($handle, 0, ',', '"', '')) !== false) {
+                    if (count($parts) !== 7 || count($rows) >= 1000
+                        || !mb_check_encoding(implode('', $parts), 'UTF-8')) {
+                        show_error('Dòng CSV sai định dạng hoặc vượt quá 1000 dòng.', 422);
+                    }
+                    $question = trim($parts[1]);
+                    $answer = trim($parts[2]);
+                    if ($question === '' || strlen($question) > 10000
+                        || !in_array($answer, array('1', '2', '3', '4', 'A', 'B', 'C', 'D'), true)) {
+                        show_error('Nội dung câu hỏi hoặc đáp án không hợp lệ.', 422);
+                    }
+                    $options = array(1 => $parts[3], 2 => $parts[4], 3 => $parts[5], 4 => $parts[6]);
+                    if (in_array('', array_map('trim', $options), true)) {
+                        show_error('Câu hỏi phải có bốn lựa chọn.', 422);
+                    }
+                    $rows[] = array(
+                        'question' => $question,
+                        'q_value' => json_encode($options, JSON_UNESCAPED_UNICODE),
+                        'answers' => $answer,
+                        'description' => '',
+                        'level' => $level,
+                        'quiz_cid' => $category,
+                        'ugid' => $this->session->userdata('group'),
+                        'status' => 1
+                    );
+                }
+            } finally {
+                fclose($handle);
+            }
+            if (count($rows) === 0) {
+                show_error('File CSV không có câu hỏi.', 422);
+            }
+            $this->db->trans_begin();
+            $ok = true;
+            foreach ($rows as $data) {
+                if (!$this->quizzes_bank_m->save($data, NULL)) {
+                    $ok = false;
+                    break;
+                }
+            }
+            if (!$ok || $this->db->trans_status() === false) {
+                $this->db->trans_rollback();
+                show_error('Import thất bại; đã hủy toàn bộ bản ghi của lô này.', 422);
+            }
+            $this->db->trans_commit();
+            $this->session->set_userdata('alert', 'Import thành công ' . count($rows) . ' câu hỏi.');
+            $this->session->set_userdata('alert_type', 'success');
+            redirect(base_url().'admin/quizzes_bank/importExcel', 'refresh');
+        }
+
+        $question_category = $this->db->query("SELECT cid, category_name FROM eapp_quiz_category");
+        $this->data['question_category'] = $question_category->result_array();
+        $this->data['error'] = @$this->data['session']['alert'];
+        $this->data['error_type'] = @$this->data['session']['alert_type'];
+        $this->session->unset_userdata('alert');
+        $this->session->unset_userdata('alert_type');
+        $this->data['main'] = 'admin/quizzes_bank/import';
+        $this->smarty->view('admin/layout_main.tpl', $this->data);
+    }
 }
