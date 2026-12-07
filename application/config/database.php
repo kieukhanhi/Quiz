@@ -75,13 +75,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',	
-	/*'username' => 'demoesc_fonterra',
-	'password' => 'uh0438jy',
-	'database' => 'demoesc_fonterra',*/
-	'username' => 'danhgia_2018us',
-	'password' => 'FIp1NcE8y',
-	'database' => 'danhgia_2018db',
+	'hostname' => getenv('QUIZ_DB_HOST') ?: 'localhost',	
+	'username' => getenv('QUIZ_DB_USER') ?: '',
+	'password' => getenv('QUIZ_DB_PASSWORD') ?: '',
+	'database' => getenv('QUIZ_DB_NAME') ?: '',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => 'eapp_',
 	'pconnect' => FALSE,
